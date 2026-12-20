@@ -15,17 +15,47 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 templates = Jinja2Templates(directory="templates")
 
 @app.get("/")
-async def read_root(request: Request):
+async def read_root(
+    request: Request,
+    q: str = "",
+    tx_type: str = "all",
+    year: str = "",
+):
     # Supabase se transactions fetch karo
     try:
         response = supabase.table("transactions").select("*").order("date", desc=True).execute()
-        transactions = response.data or []
+        all_transactions = response.data or []
     except Exception as e:
-        transactions = []
+        all_transactions = []
 
-    # Total Balance, Gives, Takes calculate karo
-    total_gives = sum([abs(float(t["amount"])) for t in transactions if float(t["amount"]) >= 0])
-    total_takes = sum([abs(float(t["amount"])) for t in transactions if float(t["amount"]) < 0])
+    # Available years dropdown ke liye (latest year pehle)
+    available_years = sorted(
+        {str(t.get("date", ""))[:4] for t in all_transactions if len(str(t.get("date", ""))) >= 4},
+        reverse=True,
+    )
+
+    # Search + Type + Year filter apply karo
+    q_clean = q.strip().lower()
+    transactions = []
+    for t in all_transactions:
+        amount = float(t.get("amount") or 0)
+        reason = str(t.get("reason") or "").lower()
+        tx_date = str(t.get("date") or "")
+
+        if q_clean and q_clean not in reason and q_clean not in tx_date.lower():
+            continue
+        if tx_type == "give" and amount < 0:
+            continue
+        if tx_type == "take" and amount >= 0:
+            continue
+        if year and not tx_date.startswith(year):
+            continue
+
+        transactions.append(t)
+
+    # Filtered list ke hisab se totals calculate karo
+    total_gives = sum(abs(float(t["amount"])) for t in transactions if float(t["amount"]) >= 0)
+    total_takes = sum(abs(float(t["amount"])) for t in transactions if float(t["amount"]) < 0)
     total_balance = total_takes - total_gives
 
     return templates.TemplateResponse(
@@ -36,9 +66,12 @@ async def read_root(request: Request):
             "total_gives": total_gives,
             "total_takes": total_takes,
             "total_balance": total_balance,
+            "q": q,
+            "tx_type": tx_type,
+            "year": year,
+            "available_years": available_years,
         },
     )
-
 @app.post("/add")
 async def add_transaction(
     date: str = Form(...),
