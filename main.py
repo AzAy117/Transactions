@@ -28,11 +28,30 @@ async def read_root(
     except Exception as e:
         all_transactions = []
 
-    # Available years dropdown ke liye (latest year pehle)
-    available_years = sorted(
-        {str(t.get("date", ""))[:4] for t in all_transactions if len(str(t.get("date", ""))) >= 4},
-        reverse=True,
-    )
+# Available years + Year-wise summary (no person/note breakdown)
+    yearly_map = {}
+    for t in all_transactions:
+        tx_date = str(t.get("date") or "")
+        if len(tx_date) < 4:
+            continue
+        yr = tx_date[:4]
+        amt = float(t.get("amount") or 0)
+
+        if yr not in yearly_map:
+            yearly_map[yr] = {"year": yr, "gives": 0.0, "takes": 0.0, "count": 0}
+
+        if amt >= 0:
+            yearly_map[yr]["gives"] += abs(amt)
+        else:
+            yearly_map[yr]["takes"] += abs(amt)
+        yearly_map[yr]["count"] += 1
+
+    available_years = sorted(yearly_map.keys(), reverse=True)
+    yearly_summary = []
+    for yr in available_years:
+        entry = yearly_map[yr]
+        entry["balance"] = entry["takes"] - entry["gives"]
+        yearly_summary.append(entry)
 
     # Search + Type + Year filter apply karo
     q_clean = q.strip().lower()
@@ -70,6 +89,7 @@ async def read_root(
             "tx_type": tx_type,
             "year": year,
             "available_years": available_years,
+            "yearly_summary": yearly_summary,
         },
     )
 @app.post("/add")
