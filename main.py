@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Request, Form, HTTPException
-from fastapi.responses import RedirectResponse
+import csv
+import io
+from fastapi.responses import RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from supabase import create_client, Client
 from datetime import datetime
@@ -142,3 +144,56 @@ async def update_transaction(
         raise HTTPException(status_code=404, detail="Transaction not found")
 
     return RedirectResponse(url="/", status_code=303)
+
+@app.get("/export.csv")
+async def export_csv(
+    q: str = "",
+    tx_type: str = "all",
+    year: str = "",
+):
+    try:
+        response = supabase.table("transactions").select("*").order("date", desc=True).execute()
+        all_transactions = response.data or []
+    except Exception:
+        all_transactions = []
+
+    q_clean = q.strip().lower()
+    rows = []
+    for t in all_transactions:
+        amount = float(t.get("amount") or 0)
+        reason = str(t.get("reason") or "")
+        tx_date = str(t.get("date") or "")
+
+        if q_clean and q_clean not in reason.lower() and q_clean not in tx_date.lower():
+            continue
+        if tx_type == "give" and amount < 0:
+            continue
+        if tx_type == "take" and amount >= 0:
+            continue
+        if year and not tx_date.startswith(year):
+            continue
+
+        rows.append(t)
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["id", "date", "type", "amount", "reason"])
+
+    for t in rows:
+        amt = float(t.get("amount") or 0)
+        tx_label = "give" if amt >= 0 else "take"
+        writer.writerow([
+            t.get("id", ""),
+            t.get("date", ""),
+            tx_label,
+            amt,
+            t.get("reason", ""),
+        ])
+
+    output.seek(0)
+    filename = f"transactions_{year or 'all'}.csv"
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
