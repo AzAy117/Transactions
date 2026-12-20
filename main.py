@@ -10,7 +10,7 @@ app = FastAPI()
 SUPABASE_URL = "https://ozstskgokzppbfbbubyp.supabase.co"
 SUPABASE_KEY = "sb_publishable_JDP0BufPA7MpgLSi8wffMg_i7_64gVO"
 
-supabase: Client = create_client(SUPAPSE_URL, SUPAPSE_KEY)
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 templates = Jinja2Templates(directory="templates")
 
