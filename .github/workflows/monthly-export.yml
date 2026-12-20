@@ -1,0 +1,26 @@
+name: Monthly CSV Export
+
+on:
+  schedule:
+    - cron: "0 4 25 * *"
+  workflow_dispatch:
+
+jobs:
+  export-csv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download transactions CSV
+        run: |
+          mkdir -p exports
+          DATE_TAG=$(date -u +"%Y-%m-%d")
+          curl -fsSL "${APP_URL}/export.csv" -o "exports/transactions_${DATE_TAG}.csv"
+          head -n 5 "exports/transactions_${DATE_TAG}.csv"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+
+      - name: Upload CSV artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: transactions-csv-export
+          path: exports/*.csv
+          retention-days: 90
