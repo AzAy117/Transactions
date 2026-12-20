@@ -7,8 +7,8 @@ from datetime import datetime
 app = FastAPI()
 
 # Supabase Credentials (Apna yahan daal dena)
-SUPAPSE_URL = "https://ozstskgokzppbfbbubyp.supabase.co"
-SUPAPSE_KEY = "sb_publishable_JDP0BufPA7MpgLSi8wffMg_i7_64gVO"
+SUPABASE_URL = "https://ozstskgokzppbfbbubyp.supabase.co"
+SUPABASE_KEY = "sb_publishable_JDP0BufPA7MpgLSi8wffMg_i7_64gVO"
 
 supabase: Client = create_client(SUPAPSE_URL, SUPAPSE_KEY)
 
