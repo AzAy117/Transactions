@@ -65,9 +65,10 @@
                             ₹{{ "%.2f"|format(t.amount | float) }}
                         </td>
                         <td class="p-3 text-sm text-gray-800 w-full">{{ t.reason or '-' }}</td>
-                        <td class="p-3 text-sm text-right whitespace-nowrap">
+                        <td class="p-3 text-sm text-right whitespace-nowrap space-x-2">
+                            <a href="/edit/{{ t.id }}" class="text-blue-600 hover:text-blue-800 p-1 inline-block" title="Edit">✏️</a>
                             <form action="/delete/{{ t.id }}" method="POST" onsubmit="return confirm('Delete this transaction?');" class="inline">
-                                <button type="submit" class="text-red-500 hover:text-red-700 p-1">🗑️</button>
+                                <button type="submit" class="text-red-500 hover:text-red-700 p-1" title="Delete">🗑️</button>
                             </form>
                         </td>
                     </tr>
