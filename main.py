@@ -58,3 +58,34 @@ async def add_transaction(
 async def delete_transaction(item_id: str):
     supabase.table("transactions").delete().eq("id", item_id).execute()
     return RedirectResponse(url="/", status_code=303)
+
+@app.get("/edit/{item_id}")
+async def edit_transaction_page(request: Request, item_id: str):
+    response = supabase.table("transactions").select("*").eq("id", item_id).limit(1).execute()
+    rows = response.data or []
+    if not rows:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    return templates.TemplateResponse(
+        request=request,
+        name="edit.html",
+        context={"transaction": rows[0]},
+    )
+
+@app.post("/edit/{item_id}")
+async def update_transaction(
+    item_id: str,
+    date: str = Form(...),
+    amount: float = Form(...),
+    reason: str = Form(...)
+):
+    payload = {
+        "date": date,
+        "amount": amount,
+        "reason": reason,
+    }
+    response = supabase.table("transactions").update(payload).eq("id", item_id).execute()
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    return RedirectResponse(url="/", status_code=303)
