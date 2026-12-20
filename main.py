@@ -29,10 +29,15 @@ async def read_root(request: Request):
     total_balance = total_takes - total_gives
 
     return templates.TemplateResponse(
-    request=request,
-    name="index.html",
-    context={"transactions": data},
-)
+        request=request,
+        name="index.html",
+        context={
+            "transactions": transactions,
+            "total_gives": total_gives,
+            "total_takes": total_takes,
+            "total_balance": total_balance,
+        },
+    )
 
 @app.post("/add")
 async def add_transaction(
