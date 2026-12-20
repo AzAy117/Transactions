@@ -53,7 +53,37 @@
                 </div>
             </form>
         </div>
+<form method="GET" action="/" class="bg-white rounded-lg shadow border border-gray-200 p-3 mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <input
+            type="text"
+            name="q"
+            value="{{ q or '' }}"
+            placeholder="Search reason or date..."
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
 
+        <select name="tx_type" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white">
+            <option value="all" {% if tx_type == 'all' %}selected{% endif %}>All Types</option>
+            <option value="give" {% if tx_type == 'give' %}selected{% endif %}>Gives (+)</option>
+            <option value="take" {% if tx_type == 'take' %}selected{% endif %}>Takes (-)</option>
+        </select>
+
+        <select name="year" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white">
+            <option value="">All Years</option>
+            {% for y in available_years %}
+            <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium rounded px-3 py-2">
+                Filter
+            </button>
+            <a href="/" class="border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm rounded px-3 py-2 flex items-center">
+                Reset
+            </a>
+        </div>
+    </form>
         <!-- Transactions Table (Exact clean look like your screenshot) -->
         <div class="bg-white rounded-lg shadow overflow-x-auto border border-gray-200">
             <table class="w-full text-left border-collapse">
