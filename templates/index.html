@@ -131,8 +131,16 @@
         <div class="bg-white rounded-lg shadow overflow-x-auto border border-gray-200">
             <table class="w-full text-left border-collapse">
                 <tbody>
+                    {% set ns = namespace(last_ym='', use_green=true) %}
                     {% for t in transactions %}
-                    <tr class="border-b hover:bg-gray-50 transition {% if loop.index is odd %}bg-white{% else %}bg-green-50/40{% endif %}">
+                        {% set ym = (t.date or '')[:7] %}
+                        {% if ym != ns.last_ym %}
+                            {% if ns.last_ym != '' %}
+                                {% set ns.use_green = not ns.use_green %}
+                            {% endif %}
+                            {% set ns.last_ym = ym %}
+                        {% endif %}
+                    <tr class="border-b hover:bg-gray-100/70 transition {% if ns.use_green %}bg-green-50/80{% else %}bg-white{% endif %}">
                         <td class="p-3 text-sm text-gray-600 whitespace-nowrap">{{ t.date }}</td>
                         <td class="p-3 text-sm font-bold whitespace-nowrap {% if t.amount | float < 0 %}text-red-600{% else %}text-green-600{% endif %}">
                             ₹{{ "%.2f"|format(t.amount | float) }}
