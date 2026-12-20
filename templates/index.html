@@ -32,6 +32,41 @@
             </div>
         </div>
 
+        <!-- Year-wise Collapsible Summary -->
+    {% if yearly_summary %}
+    <div class="space-y-2 mb-4">
+        {% for y in yearly_summary %}
+        <details class="bg-white rounded-lg shadow border border-gray-200 group">
+            <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between hover:bg-gray-50 rounded-lg">
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold text-gray-900">{{ y.year }}</span>
+                    <span class="text-xs text-gray-500">({{ y.count }} txns)</span>
+                </div>
+                <div class="text-sm font-semibold {% if y.balance < 0 %}text-red-600{% else %}text-green-700{% endif %}">
+                    Net: ₹{{ "%.2f"|format(y.balance) }}
+                </div>
+            </summary>
+            <div class="px-4 pb-3 pt-2 border-t border-gray-100 grid grid-cols-3 gap-2 text-sm">
+                <div class="bg-green-50 rounded p-2">
+                    <div class="text-xs text-gray-500">Gives</div>
+                    <div class="font-bold text-green-700">₹{{ "%.2f"|format(y.gives) }}</div>
+                </div>
+                <div class="bg-red-50 rounded p-2">
+                    <div class="text-xs text-gray-500">Takes</div>
+                    <div class="font-bold text-red-600">₹{{ "%.2f"|format(y.takes) }}</div>
+                </div>
+                <div class="bg-gray-50 rounded p-2">
+                    <div class="text-xs text-gray-500">Balance</div>
+                    <div class="font-bold {% if y.balance < 0 %}text-red-600{% else %}text-gray-900{% endif %}">
+                        ₹{{ "%.2f"|format(y.balance) }}
+                    </div>
+                </div>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+    {% endif %}
+        
         <!-- Add Transaction Form -->
         <div class="bg-white p-4 sm:p-6 rounded-lg shadow mb-8 border border-gray-200">
             <h3 class="text-lg font-semibold mb-4">Add New Transaction</h3>
@@ -84,40 +119,7 @@
             </a>
         </div>
     </form>
-        <!-- Year-wise Collapsible Summary -->
-    {% if yearly_summary %}
-    <div class="space-y-2 mb-4">
-        {% for y in yearly_summary %}
-        <details class="bg-white rounded-lg shadow border border-gray-200 group">
-            <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between hover:bg-gray-50 rounded-lg">
-                <div class="flex items-center gap-2">
-                    <span class="font-semibold text-gray-900">{{ y.year }}</span>
-                    <span class="text-xs text-gray-500">({{ y.count }} txns)</span>
-                </div>
-                <div class="text-sm font-semibold {% if y.balance < 0 %}text-red-600{% else %}text-green-700{% endif %}">
-                    Net: ₹{{ "%.2f"|format(y.balance) }}
-                </div>
-            </summary>
-            <div class="px-4 pb-3 pt-2 border-t border-gray-100 grid grid-cols-3 gap-2 text-sm">
-                <div class="bg-green-50 rounded p-2">
-                    <div class="text-xs text-gray-500">Gives</div>
-                    <div class="font-bold text-green-700">₹{{ "%.2f"|format(y.gives) }}</div>
-                </div>
-                <div class="bg-red-50 rounded p-2">
-                    <div class="text-xs text-gray-500">Takes</div>
-                    <div class="font-bold text-red-600">₹{{ "%.2f"|format(y.takes) }}</div>
-                </div>
-                <div class="bg-gray-50 rounded p-2">
-                    <div class="text-xs text-gray-500">Balance</div>
-                    <div class="font-bold {% if y.balance < 0 %}text-red-600{% else %}text-gray-900{% endif %}">
-                        ₹{{ "%.2f"|format(y.balance) }}
-                    </div>
-                </div>
-            </div>
-        </details>
-        {% endfor %}
-    </div>
-    {% endif %}
+        
         <!-- Transactions Table (Exact clean look like your screenshot) -->
         <div class="bg-white rounded-lg shadow overflow-x-auto border border-gray-200">
             <table class="w-full text-left border-collapse">
