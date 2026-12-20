@@ -119,7 +119,14 @@
             </a>
         </div>
     </form>
-        
+        <div class="flex justify-end mb-3">
+        <a
+            href="/export.csv?q={{ q or '' }}&tx_type={{ tx_type or 'all' }}&year={{ year or '' }}"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded px-3.5 py-2 shadow-sm"
+        >
+            Export CSV
+        </a>
+    </div>
         <!-- Transactions Table (Exact clean look like your screenshot) -->
         <div class="bg-white rounded-lg shadow overflow-x-auto border border-gray-200">
             <table class="w-full text-left border-collapse">
