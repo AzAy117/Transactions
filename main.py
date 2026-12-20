@@ -28,13 +28,11 @@ async def read_root(request: Request):
     total_takes = sum([abs(float(t["amount"])) for t in transactions if float(t["amount"]) < 0])
     total_balance = total_takes - total_gives
 
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "transactions": transactions,
-        "total_balance": total_balance,
-        "total_gives": total_gives,
-        "total_takes": total_takes
-    })
+    return templates.TemplateResponse(
+    request=request,
+    name="index.html",
+    context={"transactions": data},
+)
 
 @app.post("/add")
 async def add_transaction(
